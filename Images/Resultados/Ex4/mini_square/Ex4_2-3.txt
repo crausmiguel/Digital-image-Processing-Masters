@@ -1,0 +1,5 @@
+Modelo: Gaussiano
+Parâmetros: (np.float32(6.1), np.float32(5.893782))
+MSE: 1166.3721
+PSNR: 17.46 dB
+Divergência KL: 0.5803

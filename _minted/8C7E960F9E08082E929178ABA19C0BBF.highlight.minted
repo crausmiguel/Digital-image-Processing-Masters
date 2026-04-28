@@ -1,0 +1,16 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{exp3\PYGZus{}estatistica\PYGZus{}ruido}\PYG{p}{(}\PYG{n}{f}\PYG{p}{,} \PYG{n}{g}\PYG{p}{,} \PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{):}
+	\PYG{n}{f\PYGZus{}liso} \PYG{o}{=} \PYG{n}{f}\PYG{p}{[}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]]}
+	\PYG{n}{g\PYGZus{}liso} \PYG{o}{=} \PYG{n}{g}\PYG{p}{[}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{regiao\PYGZus{}lisa}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]]}
+
+	\PYG{n}{n} \PYG{o}{=} \PYG{p}{(}\PYG{n}{g\PYGZus{}liso}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{float32}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{f\PYGZus{}liso}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{float32}\PYG{p}{))}\PYG{o}{.}\PYG{n}{flatten}\PYG{p}{()}
+
+	\PYG{n}{x\PYGZus{}pdf} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{n}{n}\PYG{p}{),} \PYG{n}{np}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{n}{n}\PYG{p}{),} \PYG{l+m+mi}{256}\PYG{p}{)}
+
+	\PYG{n}{vencedor}\PYG{p}{,} \PYG{n}{variaveis}\PYG{p}{,} \PYG{n}{pdf} \PYG{o}{=} \PYG{n}{modelo\PYGZus{}ruido\PYGZus{}aproximado}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+
+	\PYG{o}{...}\PYG{n}{código} \PYG{n}{para} \PYG{n}{criação} \PYG{n}{dos} \PYG{n}{gráficos} \PYG{n}{através} \PYG{n}{do} \PYG{n}{MatPlotLib}\PYG{o}{...}
+
+	\PYG{k}{return} \PYG{n}{vencedor}\PYG{p}{,} \PYG{n}{variaveis}
+
+\end{MintedVerbatim}

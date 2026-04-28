@@ -1,0 +1,9 @@
+EXPERIMENTO - Correção Gama
+Gamma estimado: 0.9297
+MSE antes: 1181.0632
+MSE depois: 1292.0363
+
+Pares (f, g):
+Escura: f=63.00, g=71.72
+Média: f=0.00, g=0.00
+Clara: f=191.00, g=167.49

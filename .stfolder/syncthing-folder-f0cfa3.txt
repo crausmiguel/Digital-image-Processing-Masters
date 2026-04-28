@@ -1,0 +1,5 @@
+# This directory is a Syncthing folder marker.
+# Do not delete.
+
+folderID: kbxhn-wtnsx
+created: 2026-04-16T23:41:30-03:00

@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{minted}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[inline]{enumitem}
+\usepackage[style=abnt, backend=biber]{biblatex}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{colortbl} 
+\usepackage{todonotes}
+
+\graphicspath{ {./Images/} }
+
+\addbibresource{referencias.bib}
+
+\begin{document}
+	
+	\begin{titlepage}
+		\centering
+		{\LARGE \textbf{UNIVERSIDADE ESTADUAL PAULISTA}\par}
+		\vspace{0.5cm}
+		{\Large Câmpus de São José do Rio Preto\par}
+		\vspace{4cm}
+		{\huge \textbf{Desafios da Disciplina de Processamento Digital de Imagens}\par}
+		\vspace{3cm}
+		{\Large Bruno Pavan Silva Lallo \\ João Vitor Miguel \\ Eduardo Lázaro\par}
+		\vfill
+		{\large 31 de março de 2026\par}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\newpage
+	
+	\listoffigures
+	
+	\newpage
+	
+	\listoftables
+	
+	\include{desafio-1}
+	\include{desafio-2}
+	\include{desafio-3}
+	
+	\printbibliography
+	
+	\appendix
+	\include{appendix-1}
+	\include{appendix-2}
+	
+\end{document}

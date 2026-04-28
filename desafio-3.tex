@@ -1,0 +1,309 @@
+\section{Desafio 3}\label{sec:desafio-3}
+
+\subsection{Introdução}
+
+Sistemas reais de aquisição de imagem, como câmeras de celular, não apresentam resposta de intensidade perfeitamente linear. Ao capturar uma cena, esses dispositivos aplicam internamente uma série de transformações — incluindo compressão tonal, ajuste de brilho não proporcional e mapeamento não linear entre os valores de luminância da cena e os níveis de cinza armazenados digitalmente. Como consequência, mesmo em condições hipotéticas sem ruído ou desfoque, os valores de intensidade da imagem capturada \textit{g}(x, y) podem diferir sistematicamente da imagem sintética ideal \textit{f}(x, y).
+
+O modelo clássico de degradação linear é descrito como:
+\[ g(x, y) = h(x, y) \times f(x, y) + \eta(x, y) \]
+Onde h representa a função de espalhamento pontual e $\eta$ o ruído aditivo. Esse modelo, contudo, não contempla a não-linearidade inerente ao pipeline de aquisição. A correção gama é uma das abordagens mais utilizadas para compensar parcialmente essa distorção: ao modelar a relação entre \textit{f} e \textit{g} como $g \approx f^{\gamma}$, torna-se possível estimar o expoente $\gamma$ e aplicar a transformação inversa \textit{g'} = $g^{(1/\gamma)}$, com o objetivo de aproximar a imagem corrigida da sintética original.
+
+Em cada experimento, regiões homogêneas foram identificadas, os pares de intensidade (\textit{f}, \textit{g}) foram extraídos, o valor de $\gamma$ foi estimado por ajuste logarítmico e a eficácia da correção foi avaliada quantitativamente por meio do Erro Quadrático Médio (MSE) e qualitativamente pela análise dos histogramas.
+
+Como objetivos temos:
+\begin{enumerate*}[label=(\alph*)]
+	\item Identificar áreas homogêneas na imagem sintética \textit{f}(x,y) — regiões escuras, intermediárias e claras — e localizar as regiões correspondentes na imagem capturada \textit{g}(x,y);
+	
+	\item Calcular e comparar as intensidades médias em \textit{f}(x,y) e \textit{g}(x,y) para cada região, construindo os pares (\textit{f}, \textit{g});
+	
+	\item Analisar graficamente a relação entre \textit{f} e \textit{g} — identificando se o comportamento é linear ou apresenta curvatura indicativa de não-linearidade;
+	
+	\item Estimar o valor de $\gamma$ por ajuste do modelo $g \approx f^\gamma$ em escala logarítmica;
+	
+	\item Aplicar a correção \textit{g'}(x,y) = $g(x,y)^{(1/\gamma)}$ e verificar quantitativamente, por meio do MSE e análise de histograma, se a imagem corrigida se aproxima da sintética ideal.
+\end{enumerate*}
+
+Antes dos testes, as imagens foram normalizadas em termos de dimensão e intensidade. Essa normalização foi feita com o pacote Numpy e o pacote MatPlotLib foi usado para a produção dos gráficos.
+
+\subsection{Análises}
+
+A seguir apresentam-se as análises individuais de cada imagem, contemplando a descrição visual das imagens, a interpretação dos histogramas, o gráfico de relação \textit{f} vs. \textit{g} e os dados quantitativos extraídos de cada experimento.
+
+\subsubsection{Imagem com 4 setores monogramáticos}
+
+A figura \ref{fig:modelo_0} consiste em uma cena sintética com quatro quadrantes de tons distintos: preto (\textit{f} = 0) no quadrante superior esquerdo, cinza escuro (\textit{f} = 63) no superior direito, cinza claro (\textit{f} = 191) no inferior esquerdo e branco (\textit{f} = 255) no inferior direito. Esse conjunto cobre quatro pontos de referência amplamente espaçados na escala de intensidade, o que oferece boa cobertura tonal para a estimativa de $\gamma$.
+
+A imagem capturada \textit{g}(x,y) reproduz a estrutura em quadrantes, porém com variação de textura uniforme causada pelo ruído do sensor. Visualmente, o quadrante branco da imagem capturada apresenta intensidade perceptivelmente inferior ao ideal (\textit{f} = 255), o que se confirma nos dados: \textit{g} = 217,71 para a região clara. Já o quadrante preto coincide com a referência (\textit{f} = \textit{g} = 0). A imagem corrigida \textit{g'} é visualmente semelhante a \textit{g}, com leve aumento de brilho nos tons altos. O mapa de diferença |\textit{f} - \textit{g'}| (figura \ref{fig:filtro_gama_diff_1}) revela erros difusos e uniformes, com concentrações nas bordas interiores, o que indica que o erro residual é predominantemente de natureza estocástica (ruído).
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-1-comp.png}
+	\caption{Da esquerda para a direita: imagem sintética \textit{f} (\ref{fig:modelo_0}), capturada \textit{g} (\textbf{a-3}) e corrigida \textit{g'}.}
+	\label{fig:filtro_gama_comp_1}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-1-diff.png}
+	\caption{Diferença entre \textit{f} (\ref{fig:modelo_0}) e \textit{g'} apresentadas na figura \ref{fig:filtro_gama_comp_1}.}
+	\label{fig:filtro_gama_diff_1}
+\end{figure}
+
+O mapa de diferença confirma que o erro é distribuído de maneira relativamente uniforme em todos os quadrantes, sem concentrações em bordas ou regiões específicas. Isso é consistente com $\gamma \approx 1$, pois a correção aplicada é mínima e não reorganiza significativamente a estrutura espacial do erro.
+
+\vspace{1em}
+\noindent\textbf{Histograma - distribuição de intensidades}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.7\columnwidth]{Correcao Gamma/gama-1_hist.png}
+	\caption{Histogramas sobrepostos de \textit{f} (azul), \textit{g} (laranja) e \textit{g'} (verde).}
+	\label{fig:hist_gama_1}
+\end{figure}
+
+O histograma da figura \ref{fig:modelo_0} evidencia claramente a natureza impulsiva de \textit{f} (azul): quatro picos estreitos em 0, 63, 191 e 255, cada um com cerca de 16.000 pixels. A imagem capturada \textit{g} (laranja) apresenta distribuições gaussianas largas centradas próximas aos valores de \textit{f}, decorrentes do ruído aditivo do sensor. Após a correção gama, \textit{g'} (verde) desloca ligeiramente os picos em direção aos valores de \textit{f}, mas não consegue reduzir a largura dessas distribuições — o ruído permanece inalterado. Isso explica o aumento de MSE após a correção: a transformação $g^{(1/\gamma)}$ com $\gamma \approx 0,98$ é muito próxima da identidade, mas qualquer operação não linear sobre um sinal ruidoso tende a redistribuir o erro de forma desfavorável ao MSE.
+
+\vspace{1em}
+\noindent\textbf{Relação \textit{f} vs. \textit{g} - estimativa de $\gamma$}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.4\columnwidth]{Correcao Gamma/gama-1_scatter.png}
+	\caption{Gráfico de dispersão \textit{f} vs. \textit{g}. Linha vermelha: modelo $g \approx f^{\gamma}$ com $\gamma \approx 0,98$. Linha preta: relação ideal $(\gamma = 1)$.}
+	\label{fig:disp_gama_1}
+\end{figure}
+
+O gráfico de dispersão da figura \ref{fig:modelo_0} mostra que os três pontos amostrados estão bastante próximos da diagonal ideal $(\gamma = 1)$. O ponto referente à região escura (azul, \textit{f} = 63) quase coincide com a reta ideal. O ponto da região clara (verde, \textit{f} = 255) é o que mais desvia, \textit{g} = 217,71, abaixo do esperado, revelando compressão nos tons altos e possível subexposição da imagem. Essa curvatura descendente é característica de $\gamma < 1$. O ponto médio (laranja, \textit{f} = 0) coincide com a origem, pois o preto é uma âncora natural do sistema. O valor estimado $\gamma = 0,98$ indica que a câmera utilizada neste experimento tem resposta quase linear, com compressão leve nos tons muito claros. 
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{llll}
+		\hline
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{l}{\cellcolor[HTML]{68CBD0}Parâmetros estimados} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Gamma} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Antes} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Depois} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}Variação} \\ \hline
+		
+		\multicolumn{1}{|l|}{y = 0.9809} & 
+		\multicolumn{1}{l|}{749.7114} & 
+		\multicolumn{1}{l|}{796.7451} & 
+		\multicolumn{1}{l|}{+6.3\%} \\ \hline
+		
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{|l|}{\cellcolor[HTML]{68CBD0}Pares de Intensidade (\textit{f},\textit{g}) por região} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Região} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{f} - Sintetica} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{g} - Capturada} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{g} - \textit{f}} \\ \hline
+		
+		\multicolumn{1}{|l|}{Escura} & 
+		\multicolumn{1}{l|}{63} &
+		\multicolumn{1}{l|}{64.7} &
+		\multicolumn{1}{l|}{+1} \\ \hline
+		
+		\multicolumn{1}{|l|}{Média} & 
+		\multicolumn{1}{l|}{0} & 
+		\multicolumn{1}{l|}{0} & 
+		\multicolumn{1}{l|}{0} \\ \hline
+		
+		\multicolumn{1}{|l|}{Clara} & 
+		\multicolumn{1}{l|}{255} & 
+		\multicolumn{1}{l|}{217.71} & 
+		\multicolumn{1}{l|}{-38} \\ \hline
+	\end{tabular}
+\end{table}
+
+O MSE antes da correção é de 749,71. Após aplicar $g' = g^{(1/\gamma)}$, o MSE sobe para 796,75 — um aumento de 6,3\%. A leve piora quantitativa confirma que, para $\gamma \approx 1$, a correção não agrega benefício mensurável: o ganho na compensação tonal é superado pelo ruído amplificado pela transformação de potência.
+
+\subsubsection{Imagem com 2 b setores monogramáticos com 3 setores internos}
+
+A figura \ref{fig:modelo_1} apresenta uma figura \ref{fig:modelo_2} invertida com dois retângulos brancos sobre fundo escuro na metade superior e dois retângulos pretos sobre fundo claro na metade inferior. Essa composição introduz bordas nítidas e regiões de alto contraste local, o que torna o experimento mais desafiador do que a figura \ref{fig:modelo_1}1. As regiões de referência são: fundo escuro (\textit{f} = 63) e regiões claras (\textit{f} = 191), com ausência de ponto médio distinto entre esses extremos.
+
+Visualmente, a imagem capturada \textit{g} apresenta os retângulos com intensidade reduzida em relação ao ideal — os quadrados brancos aparecem cinza claro na câmera, não brancos puros. As bordas dos retângulos acumulam o maior erro, conforme evidenciado pelo mapa |\textit{f} - \textit{g'}|, onde os contornos aparecem em amarelo brilhante (alta diferença). Esse padrão é típico de desalinhamento espacial e efeitos de borda inerentes à captura por câmera, que não são corrigidos pela transformação gama.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-2-comp.png}
+	\caption{Da esquerda para a direita: imagem sintética \textit{f} (\ref{fig:modelo_1}), capturada \textit{g} (\textbf{b-1}) e corrigida \textit{g'}.}
+	\label{fig:filtro_gama_comp_2}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-2-diff.png}
+	\caption{Diferença entre \textit{f} (\ref{fig:modelo_1}) e \textit{g'} apresentadas na figura \ref{fig:filtro_gama_comp_2}.}
+	\label{fig:filtro_gama_diff_2}
+\end{figure}
+
+O mapa de diferença revela que os maiores erros se concentram exatamente nos contornos dos retângulos, com valores próximos a 150–175 (escala de cores). Isso indica que a correção gama não é capaz de lidar com artefatos espaciais de borda — sua natureza pontual (pixel a pixel) não considera a geometria da imagem. O erro difuso no interior das regiões é menor, mas ainda substancial, correspondendo à compressão tonal capturada pelo parâmetro $\gamma = 0,93$.
+
+\vspace{1em}
+\noindent\textbf{Histograma - distribuição de intensidades}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.7\columnwidth]{Correcao Gamma/gama-2_hist.png}
+	\caption{Histogramas sobrepostos de \textit{f} (azul), \textit{g} (laranja) e \textit{g'} (verde).}
+	\label{fig:hist_gama_2}
+\end{figure}
+
+O histograma da figura \ref{fig:modelo_1} apresenta dois picos impulsivos em \textit{f} (azul): um em torno de \textit{f} = 63 e outro em \textit{f} = 191, cada um com aproximadamente 32.000 pixels. A imagem capturada \textit{g} (laranja) distribui esses pixels em gaussianas centradas levemente abaixo de \textit{f}, indicando compressão tonal. Após a correção (\textit{g'}, verde), os picos se deslocam ligeiramente na direção dos valores de \textit{f}, mas a largura das distribuições — determinada pelo ruído — permanece inalterada. A separação entre os dois picos é bem preservada, o que confirma que a câmera não inverte a ordenação tonal, apenas comprime os valores absolutos.
+
+\vspace{1em}
+\noindent\textbf{Relação \textit{f} vs. \textit{g} - estimativa de $\gamma$}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\columnwidth]{Correcao Gamma/gama-2_scatter.png}
+	\caption{Gráfico de dispersão \textit{f} vs. \textit{g}. Linha vermelha: modelo $g \approx f^{\gamma}$ com $\gamma \approx 0,93$. Linha preta: relação ideal $(\gamma = 1)$.}
+	\label{fig:disp_gama_2}
+\end{figure}
+
+No gráfico de dispersão da figura \ref{fig:modelo_2}, os pontos amostrados se desviam mais visivelmente da diagonal ideal do que na Imagem 1. O ponto escuro (azul, \textit{f} = 63) situa-se ligeiramente acima da reta ideal $(\textit{g} = 71,72 > \textit{f} = 63)$, indicando leve expansão dos tons escuros pelo sistema de aquisição. O ponto claro (verde, \textit{f} = 191) cai bem abaixo da diagonal (\textit{g} = 167,49), evidenciando compressão acentuada nos tons altos. Essa expansão nos escuros e compressão nos claros é exatamente o comportamento modelado por $\gamma < 1$, e $\gamma = 0,93$ captura essa tendência com boa aproximação global, mesmo que o modelo de dois parâmetros não acomode perfeitamente a curvatura assimétrica observada.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{|llll|}
+		\hline
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{|l|}{\cellcolor[HTML]{68CBD0}Parâmetros estimados} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Gamma} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Antes} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Depois} & 
+		\multicolumn{1}{l|}{Variação } \\ \hline
+		
+		\multicolumn{1}{|l|}{y = 0.9297} & 
+		\multicolumn{1}{l|}{1181.0632} & 
+		\multicolumn{1}{l|}{1292.0361} &
+		\multicolumn{1}{l|}{+9,4\%} \\ \hline
+		
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{|l|}{\cellcolor[HTML]{68CBD0}Pares de Intensidade (\textit{f},\textit{g}) por região} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Região} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{f} - Sintetica} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{g} - Capturada} & 
+		\textit{g} - \textit{f} \\ \hline
+		
+		\multicolumn{1}{|l|}{Escura} &
+		\multicolumn{1}{l|}{63} &
+		\multicolumn{1}{l|}{71.72} &
+		\multicolumn{1}{l|}{+8} \\ \hline
+		
+		\multicolumn{1}{|l|}{Média} & 
+		\multicolumn{1}{l|}{0} & 
+		\multicolumn{1}{l|}{0} &
+		\multicolumn{1}{l|}{0} \\ \hline
+		
+		\multicolumn{1}{|l|}{Clara} & 
+		\multicolumn{1}{l|}{191} & 
+		\multicolumn{1}{l|}{167.49} &
+		\multicolumn{1}{l|}{-24} \\ \hline
+	\end{tabular}
+\end{table}
+
+A figura \ref{fig:modelo_1} apresenta o maior MSE absoluto entre os três experimentos, tanto antes (1181,06) quanto depois (1292,04) da correção, representando um aumento de 9,4\%. O MSE elevado é parcialmente explicado pelos erros de borda acumulados nas transições nítidas dos retângulos — regiões que a correção gama não trata. O fato de que $\gamma = 0,93$ é o mais distante de 1 entre as imagens 1 e 2 indica que a câmera aplicou maior compressão tonal neste experimento, possivelmente devido a configurações de exposição ou processamento interno distintos.
+
+\subsubsection{Imagem com 2 setores monogramáticos}
+
+A figura \ref{fig:modelo_2} apresenta uma cena com fundo escuro(\textit{f} = 63) na metade inferior e uma região clara (\textit{f} = 191) na metade superior, divididas por uma borda horizontal nítida. Essa composição é a mais simples em termos de número de níveis de intensidade presentes, mas é a que exibe o maior desvio de $\gamma$ em relação à unidade $(\gamma = 0,90)$, indicando a maior não-linearidade entre os três experimentos.
+
+O aspecto mais notável desta imagem é que a região sintética escura(\textit{f} = 63) corresponde, na imagem capturada, a uma região de cinza escuro com intensidade média apreciável. Esse fenômeno, conhecido como pedestal é intrínseco a muitos sensores CMOS e indica que o valor zero do sensor não corresponde ao nível de preto digital. A região clara (\textit{f} = 191) é capturada como \textit{g} = 180,99, uma compressão de aproximadamente 10 unidades de intensidade.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-3-comp.png}
+	\caption{Da esquerda para a direita: imagem sintética \textit{f}, capturada \textit{g} e corrigida \textit{g'}.}
+	\label{fig:filtro_gama_comp_3}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\columnwidth]{Correcao Gamma/gama-3-diff.png}
+	\caption{Diferença entre \textit{f} e \textit{g'} apresentadas na figura \ref{fig:filtro_gama_comp_3}.}
+	\label{fig:filtro_gama_diff_3}
+\end{figure}
+
+O mapa de diferença |\textit{f} - \textit{g'}| da figura \ref{fig:modelo_2} apresenta um padrão distintivo: a linha de borda horizontal entre as regiões clara e escura aparece em amarelo intenso (diferença máxima local), enquanto as demais regiões exibem erro difuso e homogêneo em vermelho. Esse padrão confirma que o maior erro pontual não está nas regiões homogêneas, mas na transição abrupta de intensidade, local onde a câmera introduz artefatos de ringing e desfoque por difração que não são modelados pela correção gama.
+
+\vspace{1em}
+\noindent\textbf{Histograma - distribuição de intensidades}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.7\columnwidth]{Correcao Gamma/gama-3_hist.png}
+	\caption{Histogramas sobrepostos de \textit{f} (azul), \textit{g} (laranja) e \textit{g'} (verde).}
+	\label{fig:hist_gama_3}
+\end{figure}
+
+O histograma da figura \ref{fig:modelo_2} revela dois picos impulsivos em \textit{f} (azul): um em $f \approx 63$ (representando a região escura com pedestal) e outro em \textit{f} = 191 (região clara), cada um com cerca de 32.000 pixels. A distribuição de \textit{g} (laranja) apresenta picos mais largos e levemente deslocados: o pico escuro migra para $g \approx 74,57$ levemente acima de \textit{f}, enquanto o pico claro recua para $g \approx 180,99$ abaixo de \textit{f}. Esse deslocamento assimétrico é a assinatura de uma resposta de câmera com ganho não uniforme ao longo da escala tonal. A imagem corrigida \textit{g'} (verde) apresenta histograma muito próximo de \textit{g}, com mínimo deslocamento coerente com $\gamma = 0,90$, que produz uma correção mais pronunciada que nos experimentos anteriores, mas ainda insuficiente para compensar o ruído e o pedestal.
+
+\vspace{1em}
+\noindent\textbf{Relação \textit{f} vs. \textit{g} - estimativa de $\gamma$}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\columnwidth]{Correcao Gamma/gama-3_scatter.png}
+	\caption{Gráfico de dispersão \textit{f} vs. \textit{g}. Linha vermelha: modelo $g \approx f^{\gamma}$ com $\gamma \approx 0,90$. Linha preta: relação ideal $(\gamma = 1)$.}
+	\label{fig:disp_gama_3}
+\end{figure}
+
+O gráfico de dispersão da figura \ref{fig:modelo_2} é o que mostra maior afastamento da diagonal ideal entre os três experimentos. O ponto escuro (azul, \textit{f} = 63) situa-se acima da reta ideal em \textit{g} = 74,57 e expansão de +11,57 unidades, enquanto o ponto claro (verde, \textit{f} = 191) fica abaixo em \textit{g} = 180,99, compressão de -10,01 unidades. Os dois pontos formam uma configuração claramente divergente da diagonal, resultando na menor estimativa de $\gamma$ dos três experimentos $(\gamma = 0,90)$. Essa curvatura mais pronunciada indica que a câmera, neste experimento, operou em condições de maior não-linearidade tonal possivelmente com ISO elevado, superexposição parcial ou processamento interno de HDR que amplifica a compressão nos altos tons e eleva o piso de preto.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{llll}
+		\hline
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{l}{\cellcolor[HTML]{68CBD0}Parâmetros estimados} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Gamma} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Antes} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}MSE Depois} &
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}Variação} \\ \hline
+		
+		\multicolumn{1}{|l|}{y = 0.9035} & 
+		\multicolumn{1}{l|}{425.1027} & 
+		\multicolumn{1}{l|}{452.3682} & 
+		\multicolumn{1}{l|}{+6.4\%} \\ \hline
+		
+		\rowcolor[HTML]{68CBD0} 
+		\multicolumn{4}{|l|}{\cellcolor[HTML]{68CBD0}Pares de Intensidade (\textit{f},\textit{g}) por região} \\ \hline
+		
+		\rowcolor[HTML]{C0C0C0} 
+		\multicolumn{1}{|l|}{\cellcolor[HTML]{C0C0C0}Região} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{f} - Sintetica} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{g} - Capturada} & 
+		\multicolumn{1}{l|}{\cellcolor[HTML]{C0C0C0}\textit{g} - \textit{f}} \\ \hline
+		
+		\multicolumn{1}{|l|}{Escura} & 
+		\multicolumn{1}{l|}{63} &
+		\multicolumn{1}{l|}{74.57} &
+		\multicolumn{1}{l|}{+11} \\ \hline
+		
+		\multicolumn{1}{|l|}{Clara} & 
+		\multicolumn{1}{l|}{191} & 
+		\multicolumn{1}{l|}{180.99} & 
+		\multicolumn{1}{l|}{-11} \\ \hline
+	\end{tabular}
+\end{table}
+
+A figura \ref{fig:modelo_2} apresenta o menor MSE absoluto antes da correção (425,10), o que pode parecer paradoxal dado que possui o maior desvio de $\gamma$. Isso se explica pela composição da imagem: com apenas dois níveis tonais distintos e regiões muito homogêneas, o ruído espacialmente difuso contribui de forma mais uniforme para o MSE, sem os picos localizados nas bordas de retângulos presentes na figura \ref{fig:modelo_2}. Após a correção, o MSE sobe para 452,37 aumento de 6,4\%, o menor percentual de piora entre os três experimentos, ainda que em valor absoluto a degradação seja proporcionalmente similar
+
+\subsection{Conclusão}
+
+Os três experimentos demonstram de forma consistente que a correção gama, aplicada como $g'(x,y) = g(x,y)^{(1/\gamma)}$ com $\gamma$ estimado por ajuste logarítmico, não consegue reduzir o MSE em relação à imagem sintética ideal em nenhum dos casos. Em todos os experimentos, o MSE após a correção foi superior ao MSE antes da correção, com aumentos variando de 6,3\% a 9,4\%.
+
+Essa piora sistemática decorre de dois fatores principais. Primeiro, a transformação de potência é uma operação não linear aplicada pixel a pixel — ao desfazer a compressão tonal, ela inevitavelmente amplifica o ruído aditivo presente em \textit{g}(x,y), especialmente nas regiões escuras onde $1/\gamma > 1$ produz ganho de contraste. Segundo, os valores de $\gamma$ estimados (0,98, 0,93 e 0,90) indicam que a câmera tem resposta razoavelmente próxima do linear, o que significa que a correção realiza uma modificação de amplitude moderada — suficiente para alterar o MSE negativamente, mas insuficiente para aproximar \textit{g'} de \textit{f} de forma mensurável.
+
+Adicionalmente, os experimentos evidenciam limitações estruturais do modelo $g \approx f^{\gamma}$: ele não contempla o ruído aditivo, o pedestal de preto do sensor (black level shift), os artefatos de borda causados por difração e desalinhamento espacial, nem as transformações do pipeline ISP aplicadas internamente pela câmera. A correção gama permanece uma ferramenta válida para ajuste de contraste perceptual e pré-condicionamento de imagens em ambientes sem ruído dominante, mas não deve ser interpretada como mecanismo de recuperação da fidelidade radiométrica em condições reais de captura.

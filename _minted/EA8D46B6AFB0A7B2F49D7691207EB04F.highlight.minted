@@ -1,0 +1,15 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{exp2\PYGZus{}perfil\PYGZus{}borda}\PYG{p}{(}\PYG{n}{f}\PYG{p}{,} \PYG{n}{g}\PYG{p}{,} \PYG{n}{linhas}\PYG{p}{,} \PYG{n}{orientacao}\PYG{p}{):}
+	\PYG{n}{f\PYGZus{}n} \PYG{o}{=} \PYG{n}{f}\PYG{p}{[}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{p}{:]} \PYG{k}{if} \PYG{n}{orientacao} \PYG{o}{==} \PYG{l+m+mi}{0} \PYG{k}{else} \PYG{n}{f}\PYG{p}{[:,} \PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]]}
+	\PYG{n}{g\PYGZus{}n} \PYG{o}{=} \PYG{n}{g}\PYG{p}{[}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{p}{:]} \PYG{k}{if} \PYG{n}{orientacao} \PYG{o}{==} \PYG{l+m+mi}{0} \PYG{k}{else} \PYG{n}{g}\PYG{p}{[:,} \PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]:}\PYG{n}{linhas}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]]}
+
+	\PYG{k}{if} \PYG{n}{orientacao} \PYG{o+ow}{not} \PYG{o+ow}{in} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]:}
+	\PYG{n}{orientacao} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+	\PYG{n}{g\PYGZus{}mean} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{(}\PYG{n}{g\PYGZus{}n}\PYG{p}{,} \PYG{n}{axis}\PYG{o}{=}\PYG{n}{orientacao}\PYG{p}{)}
+	\PYG{n}{f\PYGZus{}mean} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{(}\PYG{n}{f\PYGZus{}n}\PYG{p}{,} \PYG{n}{axis}\PYG{o}{=}\PYG{n}{orientacao}\PYG{p}{)}
+
+	\PYG{o}{...}\PYG{n}{código} \PYG{n}{para} \PYG{n}{criação} \PYG{n}{dos} \PYG{n}{gráficos} \PYG{n}{através} \PYG{n}{do} \PYG{n}{MatPlotLib}\PYG{o}{...}
+
+	\PYG{k}{return} \PYG{n}{fg}
+\end{MintedVerbatim}

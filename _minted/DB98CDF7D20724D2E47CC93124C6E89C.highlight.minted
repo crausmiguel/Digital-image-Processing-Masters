@@ -1,0 +1,19 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{image4}\PYG{p}{():}
+	\PYG{n}{w}\PYG{p}{,} \PYG{n}{h} \PYG{o}{=} \PYG{l+m+mi}{256}\PYG{p}{,} \PYG{l+m+mi}{256}
+	\PYG{n}{canvas} \PYG{o}{=} \PYG{n}{create\PYGZus{}canvas}\PYG{p}{(}\PYG{n}{w}\PYG{p}{,} \PYG{n}{h}\PYG{p}{,} \PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+	\PYG{n}{cell} \PYG{o}{=} \PYG{l+m+mi}{64}
+	\PYG{n}{total} \PYG{o}{=} \PYG{l+m+mi}{16}
+
+	\PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{4}\PYG{p}{):}
+		\PYG{k}{for} \PYG{n}{col} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{4}\PYG{p}{):}
+			\PYG{n}{x1}\PYG{p}{,} \PYG{n}{y1} \PYG{o}{=} \PYG{n}{col} \PYG{o}{*} \PYG{n}{cell}\PYG{p}{,} \PYG{n}{row} \PYG{o}{*} \PYG{n}{cell}
+			\PYG{n}{x2}\PYG{p}{,} \PYG{n}{y2} \PYG{o}{=} \PYG{n}{x1} \PYG{o}{+} \PYG{n}{cell}\PYG{p}{,} \PYG{n}{y1} \PYG{o}{+} \PYG{n}{cell}
+			\PYG{n}{index} \PYG{o}{=} \PYG{n}{row} \PYG{o}{*} \PYG{l+m+mi}{4} \PYG{o}{+} \PYG{n}{col}
+
+			\PYG{n}{gray} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{l+m+mi}{255} \PYG{o}{\PYGZhy{}} \PYG{p}{(}\PYG{n}{index} \PYG{o}{*} \PYG{p}{(}\PYG{l+m+mi}{255} \PYG{o}{/} \PYG{p}{(}\PYG{n}{total} \PYG{o}{\PYGZhy{}} \PYG{l+m+mi}{1}\PYG{p}{))))}
+			\PYG{n}{color} \PYG{o}{=} \PYG{p}{(}\PYG{n}{gray}\PYG{p}{,} \PYG{n}{gray}\PYG{p}{,} \PYG{n}{gray}\PYG{p}{)}
+			\PYG{n}{draw\PYGZus{}rect}\PYG{p}{(}\PYG{n}{canvas}\PYG{p}{,} \PYG{n}{x1}\PYG{p}{,} \PYG{n}{y1}\PYG{p}{,} \PYG{n}{x2}\PYG{p}{,} \PYG{n}{y2}\PYG{p}{,} \PYG{n}{color}\PYG{p}{)}
+
+	\PYG{n}{save\PYGZus{}ppm}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}img4.ppm\PYGZdq{}}\PYG{p}{,} \PYG{n}{w}\PYG{p}{,} \PYG{n}{h}\PYG{p}{,} \PYG{n}{canvas}\PYG{p}{)}
+\end{MintedVerbatim}

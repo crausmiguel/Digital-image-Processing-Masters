@@ -1,0 +1,310 @@
+\graphicspath{ {./Images/} }
+
+\section{Desafio 1}\label{sec:desafio-1}
+
+	\subsection{Introdução}
+
+	Nesse desafio, o grupo foi encarregado de produzir um dispositivo para aquisição de imagens, com o objetivo de explorar soluções para problemas produzidos pelas qualidades físicas do ambiente onde a foto foi feita. Esse experimento tem como finalidade demonstrar, através da exposição das diferenças entre as imagens ideias e produzidas, as dificuldades da produção de uma metodologia de aquisição de imagens capaz de contestar as condições físicas presentes no ambiente e impor diretrizes sobre a estrutura e qualidade (tamanho, quantidade de degradação e/ou ruído) da captura.
+	
+	\subsection{Produção do Dispositivo de Aquisição}
+	
+	Para a realização do experimento, foi construída uma caixa com as seguintes dimensões: 33cm de profundidade, 12cm de largura e 9cm de altura, com uma das faces removida encarando a mesa. Em primeira instância, essa estrutura contou com duas aberturas: uma destinada à entrada de luz, com dimensões de $1.5cm \times 4cm$, e outra voltada para o posicionamento da câmera, também com dimensões de $2cm \times 2.5cm$, ambas localizadas em uma das faces laterais da caixa. 
+	
+	Após alguns testes, avaliamos a necessidade de mais uma entrada de $1.5cm \times 4cm$ para entrada da luz no lado oposto à face removida, devido à iluminação não prover uma visão em boa claridade das imagens impressas. As imagens foram impressas em folha A4 padrão internacional com 254 DPI.
+	
+	\begin{figure}[htbp]
+		\centering
+		
+		\begin{subfigure}[b]{0.48\columnwidth}
+			\centering
+			\includegraphics[width=0.95\textwidth]{Dispositivo/caixa_4.jpeg}
+			\caption{Visão interna da caixa}
+			\label{fig:caixa_frente}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\columnwidth}
+			\centering
+			\includegraphics[width=0.9\textwidth]{Dispositivo/caixa_3.jpeg}
+			\caption{Caixa e celulares usados para iluminação}
+			\label{fig:caixa_lado}
+		\end{subfigure}
+		
+		\vspace{0.3cm}
+		
+		\begin{subfigure}[b]{0.48\columnwidth}
+			\centering
+			\includegraphics[width=0.9\textwidth]{Dispositivo/caixa_5.jpeg}
+			\caption{Celulares sendo usados para iluminar o interior da caixa}
+			\label{fig:caixa_cima}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\columnwidth}
+			\centering
+			\includegraphics[width=0.9\textwidth]{Dispositivo/caixa_6.jpeg}
+			\caption{Face da caixa utilizada para câmera e iluminação}
+			\label{fig:caixa_celular}
+		\end{subfigure}
+		
+		\caption{Visualização da montagem da caixa de aquisição. Em (a) temos uma visão interna da caixa, (b) mostra os celulares usados para iluminação, (c) demonstra como a iluminação da caixa é feita e (d) mostra de perto a face onde a câmera e iluminação frontal é colocado.}
+		\label{fig:grade_caixas}
+	\end{figure}
+	
+	Realizados os ajustes de luz, o problema seguinte seria o tamanho das fotos retiradas, dado o objetivo de não fazer uso de ajustes visuais como zoom e transformação de imagem. Utilizando-se de um dispositivo móvel Iphone 16 para retirada de nossas fotos, encontramos uma disparidade de poucos pixels entre a imagem original (criada digitalmente) e as obtidas por foto. Realizamos os cálculos de espaço amostral e a distância exigida da folha de papel com base no DPI impresso e no celular utilizado para as fotos, chegando em um valor de 30 centímetros. A captura foi feita em JPEG, um formato de conversão com perdas, ou seja, há remoção de informação durante o processamento da imagem ainda no celular. Essas imagens foram convertidas para RAW antes dos testes.
+	
+	\pagebreak
+	
+	Para o cálculo da distância foco-filme, foram usadas duas fórmulas:
+	\begin{equation}
+		D_{cm} = \left( \frac{P_{pixels}}{R_{dpi}} \right) \times 2.54
+		\label{eq:dimensao_fisica}
+	\end{equation}
+	
+	Onde:
+	\begin{itemize}
+		\item $D_{cm}$ é a dimensão física final no papel (em centímetros);
+		\item $P_{pixels}$ é a dimensão digital da imagem na direção avaliada;
+		\item $R_{dpi}$ é a resolução de impressão escolhida (em DPI);
+		\item $2,54$ é a constante de conversão de polegadas para centímetros.
+	\end{itemize}
+	
+	\begin{equation}
+		Z = f \times \left(\frac{H_{objeto}}{h_{sensor}} \right)
+		\label{eq:distancia_foco}
+	\end{equation}
+	
+	Onde:
+	\begin{itemize}
+		\item $Z$ é a distância focal exigida;
+		\item $f$ é a distância focal da lente da câmera;
+		\item $H_{objeto}$ é o tamanho real do objeto;
+		\item $h_{sensor}$ é a altura que a projeção da luz ocupa no sensor;
+	\end{itemize}
+	
+	A fórmula \ref{eq:dimensao_fisica} é feita a partir da definição de resolução espacial detalhada em \textcite{gonzalezDigitalImageProcessing2017a}, aplicando a conversão dimensional padrão de polegadas para o sistema métrico. Ela resulta na dimensão real que um objeto impresso deve ter, dado um tamanho de imagem e resolução de impressão. É importante observar que a fórmula produz uma versão ideal do tamanho da imagem, assim, podem haver diferenças dependendo das configurações da impressora utilizada. Essas alterações devem ser levadas em consideração para o ajuste na fórmula \ref{eq:distancia_foco}.
+	A fórmula \ref{eq:distancia_foco} é derivada da explicação sobre o modelo de câmera \textit{pinhole} descrito por \textcite{hartleyMultipleViewGeometry2018a}. Essa fórmula resulta na distância foco-filme (DFF) necessária para que o objeto capturado tenha o tamanho (em pixels) esperado na foto. A razão entre $H_{objeto}$ e $h_{sensor}$ estabelece uma relação ortogonal, onde a altura e largura do objeto são projetados nos eixos equivalentes do sensor, dessa forma, qualquer um dos eixos pode ser utilizado para calcular a DFF.
+	
+	O 254 DPI foi escolhido por conta da fórmula matemática da dimensão real do objeto na folha. Nessa resolução de impressão, podemos simplificar a fórmula:
+	\[D_{cm} = \left( \frac{P_{pixels}}{254} \right) \times 2.54\]
+	\[D_{cm} = \left( \frac{P_{pixels}}{100} \right)\]
+	
+	Assim, uma imagem de 100 pixels $\times$ 100 pixels produzirá um objeto impresso de 1cm $\times$ 1cm. Nesse caso, como as imagens sintéticas possuíam 256 pixels $\times$ 256 pixels, o objeto impresso possuía aproximadamente 2.56cm $\times$ 2.56cm.
+	
+		
+	
+	\pagebreak
+	
+	\subsection{Produção das Imagens}
+	
+	Nesta etapa, foi utilizada a linguagem de programação Python, devido a sua simplicidade e versatilidade de usos. Evitamos utilizar bibliotecas externas para a geração matricial das imagens, fazendo uso do formato PPM (\textit{Portable Pixel Map}), que se baseia na construção de um arquivo ASCII contendo a informação radiométrica para cada pixel da imagem. 
+	
+	As imagens foram inicialmente produzidas em PPM pela rapidez e dispensabilidade de bibliotecas externas, ao encontrarmos problemas na impressão desse formato, foram convertidas para PNG, através do módulo \textit{opencv-python}. Para as comparações, removemos os cabeçalhos dos arquivos, mantendo apenas os valores dos pixels.
+	
+	As funções fundamentais de criação da matriz (canvas), estruturação do cabeçalho PPM, desenho geométrico e um exemplo lógico de aplicação estão documentadas no apêndice $\ref{sec:apendice-a---codigos-fonte-para-producao-das-imagens-sinteticas}$.
+	
+	As funções "$save\textunderscore raw$" e "$read\textunderscore raw$" foram feitas para a conversão e uso de arquivos RAW. Apesar de ser possível converter formatos através da biblioteca OpenCV-Python, ela não é capaz de fazer a conversão para RAW. Assim usamos o OpenCV para abrir a imagem e salvamos a matriz dela em um arquivo RAW.
+	
+	Aplicando as rotinas lógicas descritas, foram criados 5 modelos sintéticos distintos, baseados nas referências exigidas pelo roteiro, com uma dimensão exata de $256 \times 256$ pixels e um gradiente radiométrico iterando de $RGB(14, 14, 14)$ até $RGB(245, 245, 245)$. A Figura \ref{fig:todos_modelos} agrupa a saída visual das referências geradas.
+	
+	\begin{figure}[htbp]
+		\centering
+		
+		\begin{subfigure}{0.3\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{Digitais/divided_square_4.png}
+			\caption{Modelo 0}
+			\label{fig:modelo_0}
+		\end{subfigure}\hfill
+		\begin{subfigure}{0.3\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{Digitais/mini_square.png}
+			\caption{Modelo 1}
+			\label{fig:modelo_1}
+		\end{subfigure}\hfill
+		\begin{subfigure}{0.3\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{/Digitais/two_colors.png}
+			\caption{Modelo 2}
+			\label{fig:modelo_2}
+		\end{subfigure}
+		
+		\vspace{0.5cm}
+		
+		\begin{subfigure}{0.3\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{Digitais/single_color.png}
+			\caption{Modelo 3}
+			\label{fig:modelo_3}
+		\end{subfigure}\hspace{0.05\textwidth}
+		\begin{subfigure}{0.3\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{Digitais/divided_square_16.png}
+			\caption{Modelo 4}
+			\label{fig:modelo_4}
+		\end{subfigure}
+		
+		\caption{Conjunto completo dos modelos sintéticos gerados para o experimento.}
+		\label{fig:todos_modelos}
+	\end{figure}
+	
+	\clearpage
+	
+	\subsection{Resultados}
+	
+	Utilizando o dispositivo produzido, cada objeto foi fotografado três vezes. Na tabela \ref{tab:comparacao_erros} podemos ver cada umas das imagens capturadas, os tamanhos e o erro escalar em cada eixo geométrico.
+	
+	\begin{longtable}{m{3.5cm} c c c}
+		\caption{Comparação visual e quantitativa entre os modelos sintéticos e as aquisições reais.}
+		\label{tab:comparacao_erros} \\
+		
+		\toprule
+		\textbf{Imagem Capturada} & \textbf{Tamanho} & \textbf{Erro X (em pixels)} & \textbf{Erro Y (em pixels)} \\
+		\midrule
+		\endfirsthead 
+		
+		\caption*{Tabela \ref{tab:comparacao_erros} (continuação)}\\
+		\toprule
+		\textbf{Imagem Capturada} & \textbf{Tamanho} & \textbf{Erro X ($\Delta$x)} & \textbf{Erro Y ($\Delta$y)} \\
+		\midrule
+		\endhead 
+		
+		\midrule
+		\multicolumn{4}{r}{\textit{Continua na próxima página...}} \\
+		\endfoot 
+		
+		\bottomrule
+		\endlastfoot 
+		
+		\renewcommand{\arraystretch}{1.2} 
+		\small 
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/1-1Otsu.JPG} \par \vspace{2pt} \scriptsize 	(a-1) & 
+		$278 \times 278$ & 
+		$+22$ & 
+		$+22$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/1-1Otsu.JPG} \par \vspace{2pt} \scriptsize (a-2) & 
+		$277 \times 277$ & 
+		$+21$ & 
+		$+21$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/1-3Otsu.JPG} \par \vspace{2pt} \scriptsize (a-3) & 
+		$277 \times 277$ & 
+		$+21$ & 
+		$+21$ \\
+		\midrule
+		
+		\centering\includegraphics[height=2.5cm, angle=180, origin=c]{Recortadas/2-1Otsu.JPG} \par \vspace{2pt} \scriptsize (b-1) & 
+		$282 \times 281$ & 
+		$+26$ & 
+		$+25$ \\
+		\midrule
+		
+		\centering\includegraphics[height=2.5cm, angle=180, origin=c]{Recortadas/2-2Otsu.JPG} \par \vspace{2pt} \scriptsize (b-2) & 
+		$283 \times 278$ & 
+		$+27$ & 
+		$+22$ \\
+		\midrule
+		
+		\centering\includegraphics[height=2.5cm, angle=180, origin=c]{Recortadas/2-3Otsu.JPG} \par \vspace{2pt} \scriptsize (b-3) & 
+		$285 \times 280$ & 
+		$+28$ & 
+		$+24$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/3-1Otsu.JPG} \par \vspace{2pt} \scriptsize (c-1) & 
+		$299 \times 299$ & 
+		$+43$ & 
+		$+43$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/3-2Otsu.JPG} \par \vspace{2pt} \scriptsize (c-2) & 
+		$299 \times 299$ & 
+		$+43$ & 
+		$+43$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/3-3Otsu.JPG} \par \vspace{2pt} \scriptsize (c-3) & 
+		$298 \times 299$ & 
+		$+42$ & 
+		$+43$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/4-1Otsu.JPG} \par \vspace{2pt} \scriptsize (d-1) & 
+		$291 \times 286$ & 
+		$+35$ & 
+		$+30$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/4-2Otsu.JPG} \par \vspace{2pt} \scriptsize (d-2) & 
+		$291 \times 286$ & 
+		$+35$ & 
+		$+30$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/4-3Otsu.JPG} \par \vspace{2pt} \scriptsize (d-3) & 
+		$290 \times 286$ & 
+		$+34$ & 
+		$+30$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/5-1Otsu.JPG} \par \vspace{2pt} \scriptsize (e-1) & 
+		$272 \times 271$ & 
+		$+12$ & 
+		$+12$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/5-2Otsu.JPG} \par \vspace{2pt} \scriptsize (e-2) & 
+		$274 \times 273$ & 
+		$+18$ & 
+		$+17$ \\
+		\midrule
+		
+		\centering\includegraphics[width=2.5cm]{Recortadas/5-3Otsu.JPG} \par \vspace{2pt} \scriptsize (e-3) & 
+		$275 \times 273$ & 
+		$+19$ & 
+		$+17$ \\
+		
+	\end{longtable}
+	
+	A análise quantitativa apresentada na tabela \ref{tab:comparacao_erros} demonstra os limites da precisão física do experimento. Considerando que o modelo sintético possui dimensões exatas de $256 \times 256$ pixels, as imagens capturadas apresentam um aumento generalizado de escala, com um erro médio absoluto de $28,40$ pixels no eixo X e $26,67$ pixels no eixo Y, um aumento escalar de aproximadamente $11\%$.
+	
+	Para o processamento das imagens, o erro de escala foi corrigido através de um corte nas bordas da imagem, deixando-a com o tamanho esperado de $256 \times 256$. Isso pode produzir uma perda de informações da imagem.
+	
+	Apesar do alinhamento perpendicular do dispositivo, observa-se uma assimetria na maioria das imagens. Essa diferença pode ser justificada pela dificuldade em manter o paralelismo entre a folha e a câmera do celular, a qual introduz o efeito de distorção projetiva \cite{hartleyMultipleViewGeometry2018a}, alterando as proporções dos eixos projetados.
+	
+	Na figura \ref{fig:zoom_borda} podemos notar o desalinhamento do ponto central em uma das imagens. Esse erro pode surgir de um desajuste da posição da câmera em relação ao centro da folha ou por conta do problema de paralelismo citado anteriormente.
+	
+	Também é notável a diferença de exposição nas imagens fotografadas. Essa mudança tonal parece ter a baixa quantidade de iluminação simétrica como principal causa. Uma diferença entre o modelo ideal e a imagem impressa também é notável.
+	
+	Como a imagem foi salva em JPEG, o processamento aplicou uma Correção Gamma buscando imitar como o olho humano percebe a luz \cite{wallaceJPEGStillPicture1992}. Como imagens no formato JPEG não guardam valores radiométricos brutos, é provável que regiões de intensidades médias e áreas de gradiência tenham sofrido uma maior degradação pelo processamento interno do \textit{smartphone} \cite{szeliskiComputerVisionAlgorithms2021}.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/zoom_trans_borda_quadrado_4.png}
+		\caption{Zoom na mesma posição da imagem sintética e da foto \textbf{a-1}.}
+		\label{fig:zoom_borda}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=1\columnwidth]{Resultados/T1_mini_squares_comp.png}
+		\caption{Imagem sintética e foto \textbf{b-1} recortada}
+		\label{fig:comp_b-1}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/T1_mini_squares.png}
+		\caption{Diferença entre a imagem sintética e foto \textbf{b-1} recortada}
+		\label{fig:dif_b-1}
+	\end{figure}
+	
+	Analisando a diferença entre as imagens da figura \ref{fig:comp_b-1} na figura \ref{fig:dif_b-1}, observa-se um erro não-uniforme na fidelidade tonal. A metade inferior apresenta um desvio muito maior ($\approx$75) em comparação à região superior ($\le25$). 
+	
+	Nos retângulos dentro da imagem, podemos ver um desvio muito parecido, com as partes escuras possuindo menor desvio comparado às claras. Neles, também é possível observar bruscas mudanças nas regiões de borda e a aparição de "sombras". Essas alterações são resultantes de três fatores de degradação: o espalhamento físico da tinta pela impressora, o redimensionamento por corte (\textit{cropping}) da foto \textbf{b-1} e o desfoque inerente à lente do celular.
+	
+	Observando a imagem \textbf{b-1} na figura \ref{fig:comp_b-1}, aparenta existir uma quantidade maior de ruído na parte inferior da imagem. Na parte superior as linhas produzidas pelo jato de tinta da impressora são muito mais notáveis e produzem uma aparência de ondulação na região.
+	
+	\subsection{Conclusão}
+	
+	O desafio evidenciou, de forma empírica e quantitativa, as dificuldades da produção de uma metodologia de aquisição de imagens. A construção do dispositivo de captura demonstrou que, apesar das condições controladas de iluminação e distância, a impressão da imagem e a óptica do sensor introduzem ruídos, distorções geométricas e degradações que necessitam de uma estrutura muito robusta e de um entendimento profundo do hardware e suas peculiaridades para a produção de uma abordagem sofisticada de aquisição de imagens. Dessa forma, fica evidente que a produção de uma pipeline única para todos os hardwares e situações é extremamente difícil, se não impossível, tornando o processamento de imagem profundamente importante para contornar essas limitações físicas. 

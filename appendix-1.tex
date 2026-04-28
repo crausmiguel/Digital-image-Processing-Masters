@@ -1,0 +1,66 @@
+\section{Apêndice A - Códigos Fonte Para Produção das Imagens Sintéticas}\label{sec:apendice-a---codigos-fonte-para-producao-das-imagens-sinteticas}
+
+\begin{listing}[H]
+	\caption{Funções de Salvamento e Leitura de Arquivos RAW}
+	\label{lst:raw_codes}
+	\begin{minted}[linenos, frame=single, fontsize=\footnotesize, breaklines, autogobble]{python}
+	def save_raw(img_array, path):
+		img_array.astype(np.uint8).tofile(path)
+		
+	def read_raw(path, height, width):
+		img_array = np.fromfile(path, dtype=np.uint8)
+		return img_array.reshape((height, width))
+	\end{minted}
+\end{listing}
+
+\begin{listing}[H]
+	\caption{Função de Criação do Arquivo PPM}
+	\label{lst:create_ppm}
+	\begin{minted}[linenos, frame=single, fontsize=\footnotesize, breaklines, autogobble]{python}
+	def save_ppm(filename, width, height, pixels):
+		with open(filename, 'w') as f:
+			f.write(f"P3\n{width} {height}\n255\n")
+			for row in pixels:
+				for (r, g, b) in row:
+					f.write(f"{r} {g} {b} ")
+				f.write("\n")
+	\end{minted}
+\end{listing}
+
+\begin{listing}[H]
+	\caption{Funções de Criação de \textit{Canvas} e Retângulo}
+	\label{lst:canvas_ret}
+	\begin{minted}[frame=single, fontsize=\footnotesize, autogobble, breaklines]{python}
+def create_canvas(w, h, color):
+	return [[color for _ in range(w)] for _ in range(h)]
+	
+def draw_rect(canvas, x1, y1, x2, y2, color):
+	for y in range(y1, y2):
+		for x in range(x1, x2):
+			canvas[y][x] = color
+	\end{minted}
+\end{listing}
+
+\begin{listing}[H]
+	\caption{Função de Criação do Modelo na Figura \ref{fig:modelo_4}}
+	\label{lst:funcao_mod_4}
+	\begin{minted}[frame=single, fontsize=\footnotesize, autogobble, breaklines]{python}
+	def image4():
+		w, h = 256, 256
+		canvas = create_canvas(w, h, (0, 0, 0))
+		cell = 64
+		total = 16
+		
+		for row in range(4):
+			for col in range(4):
+				x1, y1 = col * cell, row * cell
+				x2, y2 = x1 + cell, y1 + cell
+				index = row * 4 + col
+		
+				gray = int(255 - (index * (255 / (total - 1))))
+				color = (gray, gray, gray)
+				draw_rect(canvas, x1, y1, x2, y2, color)
+		
+		save_ppm("img4.ppm", w, h, canvas)
+	\end{minted}
+\end{listing}

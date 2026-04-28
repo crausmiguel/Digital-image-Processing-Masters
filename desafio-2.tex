@@ -1,0 +1,322 @@
+\section{Desafio 2}\label{sec:desafio-2}
+
+	\subsection{Introdução}
+	
+	Nesse desafio, o grupo foi encarregado de produzir, em código, testes para as imagens capturadas e analisar os resultados obtidos. Os testes foram elaborados e ajustados por todos os membros do grupo. Ferramentas de inteligência artificial foram utilizadas como suporte à revisão e depuração dos algoritmos implementados.
+	
+	Como objetivos temos:
+	\begin{enumerate*}[label=(\alph*)]
+		\item Verificar a diferença entre as imagens sintética e as capturas normalizadas, identificando áreas críticas e causas físicas;
+		\item Avaliar como transições abruptas de intensidade são afetadas pelo sistema de aquisição, interpretando a suavização e discutindo o papel da degradação;
+		\item Estimar o ruído introduzido pelo sistema de aquisição, identificando o modelo probabilístico que descreve a distribuição;
+		\item Verificar se o modelo de ruído estimado pode reproduzir a degradação e avaliar se o modelo reproduz adequadamente o efeito do ruído real;
+		\item Quantificar o desfoque introduzido pelo sistema, explicando por que bordas reais nunca são abruptas e relacionando a largura da transição com a resolução do sistema e aos fatores limitantes;
+	\end{enumerate*}
+	
+	Antes dos testes, as imagens foram normalizadas em termos de dimensão e intensidade. Essa normalização foi feita com o pacote Numpy \cite{solemProgrammingComputerVision2012} e o pacote MatPlotLib foi usado para a produção dos gráficos.
+	
+	\pagebreak
+
+	\subsection{Diferença entre modelo ideal e aquisição real} 
+	
+	Como já havia sido observado na figura (não normalizada) \ref{fig:dif_b-1}, podemos ver na figura \ref{fig:exp1_diff_mini_square} a sombra causada pela diferença espacial produzida pelo recorte necessário para que a imagem capturada tivesse as mesmas dimensões da sintética. Algo notável em mais de uma imagem é a diferença causada pelas bordas internas da figura. Essa qualidade é muito aparente nas figuras \ref{fig:exp1_diff_square_4} e \ref{fig:exp1_diff_two_colors} e provavelmente foi causado por uma erro de rotação na aquisição da imagem, dessa forma, uma área acaba invadindo a outra e causando uma divergência mais acentuada. Na figura \ref{fig:exp1_diff_two_colors} o espaço da diferença diminui de largura quando observamos a imagem da esquerda para a direita, demonstrando a rotação presente na fotografia. 
+	Podemos afirmar que as áreas críticas apresentadas pela diferença entre as imagens estão relacionadas à problemas na aquisição, seja por um problema de simetria, onde a captura não tem altura e largura iguais, ou por um erro na rotação das imagens, algo que pode ser resolvido durante o processo de aquisição ao exigir que o celular fique sempre na mesma posição relativa ao dispositivo de aquisição.
+	
+	\pagebreak
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex1/divided_square_4/Ex1_1-3_Comp.png}
+		\caption{Comparação entre a imagem sintética e a imagem \textbf{a-3}}
+		\label{fig:exp1_comp_square_4}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.65\columnwidth]{Resultados/Ex1/divided_square_4/Ex1_1-3_Diff.png}
+		\caption{Diferença entre a imagem sintética e a imagem \textbf{a-3}}
+		\label{fig:exp1_diff_square_4}
+	\end{figure}
+	
+	\pagebreak
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex1/two_colors/Ex1_3-1_Comp.png}
+		\caption{Comparação entre a imagem sintética e a imagem \textbf{c-1}}
+		\label{fig:exp1_comp_two_colors}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.65\columnwidth]{Resultados/Ex1/two_colors/Ex1_3-1_Diff.png}
+		\caption{Diferença entre a imagem sintética e a imagem \textbf{c-1}}
+		\label{fig:exp1_diff_two_colors}
+	\end{figure}
+	
+	\pagebreak
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex1/mini_square/Ex1_2-2_Comp.png}
+		\caption{Comparação entre a imagem sintética e a imagem \textbf{b-2}}
+		\label{fig:exp1_comp_mini_square}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.65\columnwidth]{Resultados/Ex1/mini_square/Ex1_2-2_Diff.png}
+		\caption{Diferença entre a imagem sintética e a imagem \textbf{b-2}}
+		\label{fig:exp1_diff_mini_square}
+	\end{figure}
+
+	\pagebreak
+
+	\subsection{Suavização de borda e resposta espacial do sistema}
+	
+	A detecção de borda, na imagem sintética, apresenta uma mudança rápida, intensa e precisa, onde a cor muda no intervalo de um pixel sem erro tonal, seguindo uma Função Degrau Ideal. Quando observamos as bordas suavizadas, produzidas pela convolução da borda ideal com a PSF da lente, encontramos uma borda muito mais fluida e mal definida, com uma mudança espalhada por alguns pixels. Nas figuras \ref{fig:exp2_border_square_4}, \ref{fig:exp2_border_mini_square} e \ref{fig:exp2_border_two_colors} vemos que logo antes da mudança há um movimento contrario à ela, se a alteração for para uma intensidade menor, vemos um aumento tonal e vice-versa, esse fenômeno, similar ao Fenômeno de Gibbs \cite{gonzalezDigitalImageProcessing2017a}, é causado pelo truncamento das frequências devido à largura da banda limitada do sistema óptico ou por filtragem digital subsequente. Essa imprecisão pode ser causada pela lente do dispositivo, dado que inerentemente será aplicado algum nível de espalhamento espacial, especialmente em áreas heterogêneas, removendo definição da borda, ou por um algoritmo de \textit{sharpening} aplicado pela \textit{ISP} do \textbf{smartphone}. Essa suavização, discutida qualitativamente nessa seção, é quantificada através da métrica $\delta$x no experimento \ref{sec:estimativa-de-desfoque-do-sistema-a-partir-de-uma-borda}, onde os limites de 10\% e 90\% são calculados.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.7\columnwidth]{Resultados/Ex2/divided_square_4/Ex2_1-2.png}
+		\caption{Perfil de borda horizontal retirado da imagem \textbf{a-2}}
+		\label{fig:exp2_border_square_4}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.7\columnwidth]{Resultados/Ex2/mini_square/Ex2_2-2.png}
+		\caption{Perfil de borda horizontal retirado da imagem \textbf{b-2}}
+		\label{fig:exp2_border_mini_square}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.7\columnwidth]{Resultados/Ex2/two_colors/Ex2_3-1.png}
+		\caption{Perfil de borda vertical retirado da imagem \textbf{d-1}}
+		\label{fig:exp2_border_two_colors}
+	\end{figure}
+	
+	\pagebreak
+
+	\subsection{Identificação e modelagem do ruído a partir de imagens reais}
+
+	Para a captura de uma imagem temos: 
+	\begin{equation}
+		g(x, y) = h(x, y) * f(x, y) + \eta(x, y)
+		\label{eq:form_captura}
+	\end{equation}
+	onde \textit{g} é minha imagem capturada, \textit{f} é minha entrada, \textit{h} é minha degradação e $\eta$ é meu ruído.
+	
+	Embora a literatura \cite{gonzalezDigitalImageProcessing2017a} proponha a estimativa da função de degradação através do domínio da frequência ($H = G/F$), a abordagem é suscetível à amplificação de ruídos (problema do Filtro Inverso) onde F se aproxima de zero.
+
+	Para que fosse possível calcular o ruído ($\eta$) de forma direta e global sobre a imagem, seria necessário que a lente do celular não introduzisse nenhum espalhamento espacial. Em termos da álgebra linear, a matriz degradação \textit{H} precisaria ser igual à matriz identidade $\mathbf{I}_n$. Nesse sistema perfeito, teríamos nosso ruído descrito como:
+	\[ g(x, y) = f(x, y) + \eta(x, y)\]
+
+	Por conta da difração inerente e aberrações esféricas, nenhuma lente é capaz de produzir uma degradação igual a $\mathbf{I}_n$, é necessário, então, buscar por regiões de intensidade homogênea, já que sofrem menos com o fenômeno de espalhamento espacial \cite{gonzalezDigitalImageProcessing2017a}.
+
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex3/divided_square_4/Ex3_1-1.png}
+		\caption{Histograma do ruído na imagem \textbf{a-1}}
+		\label{fig:exp3_noise_square_4}
+	\end{figure}
+	
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex3/single_color/Ex3_4-1.png}
+		\caption{Histograma do ruído na imagem \textbf{d-1}}
+		\label{fig:exp3_noise_single}
+	\end{figure}
+	
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex3/divided_square_16/Ex3_5-3.png}
+		\caption{Histograma do ruído na imagem \textbf{e-3}}
+		\label{fig:exp3_noise_square_16}
+	\end{figure}
+	
+	% Referenciar a figura 15 e 17 e descobrir o porque não está sendo possível
+	Observando as figuras 15 e 17, fica claro o impacto causado pela compressão do arquivo JPEG, que, ao agrupar intensidades próximas, acaba causa buracos nos histogramas. Essa qualidade do histograma foi observada em quase todas as imagens capturadas.
+	
+	% Referenciar a figura 17 e descobrir o porque não está sendo possível
+	A figura 17 foi a única a produzir um ruído que se aproxima ao modelo de Laplaciano, todas as outras, incluindo as duas similares da imagem \textbf{e-3}, se aproximaram ao modelo Gaussiano. Os histogramas foram comparados, através do código \ref{lst:dist_prox}, com os modelos ideias Gaussiano, Laplaciano e Uniforme, sendo selecionado o modelo com o menor MSE comparado ao histograma de ruído real.
+	
+	\pagebreak
+
+	\subsection{Simulação de degradação baseada no modelo do ruído}
+%	
+	\begin{longtable}{c c c c}
+		\caption{Comparação da imagem sintática com ruído aplicado e a imagem capturada.}
+		\label{tab:comparacao_ex_4} \\
+		
+		\toprule
+		\textbf{Imagem} & \textbf{MSE} & \textbf{PSNR (dB)} & \textbf{Divergência KL} \\
+		\midrule
+		\endfirsthead 
+		
+		\caption*{Tabela \ref{tab:comparacao_ex_4} (continuação)}\\
+		\toprule
+		\textbf{Imagem} & \textbf{MSE} & \textbf{PSNR} & \textbf{Divergência KL} \\
+		\midrule
+		\endhead 
+		
+		\midrule
+		\multicolumn{4}{r}{\textit{Continua na próxima página...}} \\
+		\endfoot 
+		
+		\bottomrule
+		\endlastfoot 
+		
+		\renewcommand{\arraystretch}{1.2} 
+		\small 
+		
+		\centering \textbf{a-1} & 
+		$847.69$ & 
+		$18.85$ & 
+		$0.6077$ \\
+		\midrule
+		
+		\centering \textbf{a-2} & 
+		$845.12$ & 
+		$18.86$ & 
+		$0.5477$ \\
+		\midrule
+		
+		\centering \textbf{a-3} & 
+		$1057.14$ & 
+		$17.89$ & 
+		$0.4349$ \\
+		\midrule
+		
+		\centering \textbf{b-1} & 
+		$1462.58$ & 
+		$16.48$ & 
+		$0.5881$ \\
+		\midrule
+		
+		\centering \textbf{b-2} & 
+		$1612.98$ & 
+		$16.05$ & 
+		$0.5213$ \\
+		\midrule
+		
+		\centering \textbf{b-3} & 
+		$1166.37$ & 
+		$17.46$ & 
+		$0.5803$ \\
+		\midrule
+		
+		\centering \textbf{c-1} & 
+		$599.54$ & 
+		$20.35$ & 
+		$0.1448$ \\
+		\midrule
+		
+		\centering \textbf{c-2} & 
+		$590.68$ & 
+		$20.42$ & 
+		$0.2368$ \\
+		\midrule
+		
+		\centering \textbf{c-3} & 
+		$554.87$ & 
+		$20.69$ & 
+		$0.1610$ \\
+		\midrule
+		
+		\centering \textbf{d-1} & 
+		$2203.03$ & 
+		$14.70$ & 
+		$0.0141$ \\
+		\midrule
+		
+		\centering \textbf{d-2} & 
+		$1963.38$ & 
+		$15.20$ & 
+		$0.0129$ \\
+		\midrule
+		
+		\centering \textbf{d-3} & 
+		$2167.8$ & 
+		$14.77$ & 
+		$0.0134$ \\
+		\midrule
+		
+		\centering \textbf{e-1} & 
+		$1213.26$ & 
+		$17.29$ & 
+		$0.0333$ \\
+		\midrule
+		
+		\centering \textbf{e-2} & 
+		$1300.73$ & 
+		$16.99$ & 
+		$0.0343$ \\
+		\midrule
+		
+		\centering \textbf{e-3} & 
+		$1305.25$ & 
+		$16.97$ & 
+		$0.0421$ \\
+		\midrule
+		
+	\end{longtable}
+	
+	Nesta etapa, o ruído estimado e modelado na seção anterior foi reintegrado aos modelos sintéticos ideais para verificar a fidelidade da simulação em relação às capturas reais. O objetivo foi validar se os parâmetros estatísticos extraídos ($\mu$, $\aleph$, $\lambda$) são suficientes para reproduzir o comportamento estocástico do sistema de aquisição \cite{gonzalezDigitalImageProcessing2017a}. Para tal, foram utilizadas três métricas: o Erro Quadrático Médio (MSE), a Relação Sinal-Ruído de Pico (PSNR) e a Divergência de Kullback-Leibler (KL).
+	
+	Os resultados quantitativos, consolidados na Tabela \ref{tab:comparacao_ex_4}, revelam nuances importantes sobre a degradação. Observa-se que as imagens da categoria \textit{c} apresentaram os maiores valores de PSNR ($\approx$20,5 dB), indicando que, em transições de intensidade simples, a simulação consegue manter uma alta fidelidade radiométrica.
+	
+	Entretanto, o dado mais relevante para a validação do modelo probabilístico é a Divergência KL. Notavelmente, a imagem \textit{d-1}, apesar de apresentar um dos maiores MSE (2203,03), registrou a menor Divergência KL (0,0141). Este fenômeno indica que, embora exista um erro escalar acentuado entre a imagem ideal e a capturada (causado por falhas na exposição ou iluminação), a \textbf{natureza estatística} do ruído simulado é quase idêntica à do ruído real.
+	
+	Por outro lado, nas imagens com maior densidade de bordas e detalhes, como a categoria \textit{b}, os valores de Divergência KL tornam-se mais elevados ($\approx$0,5). Isso sugere que a presença de altas frequências espaciais e os artefatos de compressão JPEG, discutidos anteriormente, interferem na distribuição puramente Gaussiana ou Laplaciana, tornando o ruído real mais complexo do que o modelo matemático idealizado. Assim, conclui-se que o modelo estimado reproduz adequadamente o ruído de fundo, mas a degradação total do sistema é uma composição indissociável entre ruído e o espalhamento espacial da óptica.
+	
+	\pagebreak
+	
+	\subsection{Estimativa de desfoque do sistema a partir de uma borda}\label{sec:estimativa-de-desfoque-do-sistema-a-partir-de-uma-borda}
+	
+	Normalização dos dados para que o máximo seja 1 e o mínimo 0
+	
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex5/divided_square_4/Ex5_1-2.png}
+		\caption{ESF, LSF, 10\% e 90\% da imagem \textbf{a-2}}
+		\label{fig:exp5_esf_square_4}
+	\end{figure}
+	
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=0.9\columnwidth]{Resultados/Ex5/mini_square/Ex5_2-1.png}
+		\caption{ESF, LSF, 10\% e 90\% da imagem \textbf{b-1}}
+		\label{fig:exp5_esf_mini_square}
+	\end{figure}
+	
+	\begin{figure}[htpb]
+		\centering
+		\includegraphics[width=1\columnwidth]{Resultados/TabelaDeltaXExp5.png}
+		\caption{Distribuição de $\delta$x entre as imagens capturadas}
+		\label{fig:tabela_delta_x}
+	\end{figure}
+	
+	Nesta seção, o desfoque do sistema de aquisição foi quantificado através da análise da Função de Resposta ao Escalão (ESF - \textit{Edge Spread Function}) e da Função de Espalhamento de Linha (LSF - \textit{Line Spread Function}). O objetivo central foi determinar a largura de transição $\Delta x$, definida como a distância espacial necessária para que a intensidade mude de 10\% para 90\% do seu valor normalizado na região de borda.
+	
+	Diferente do modelo sintético, que apresenta uma transição abrupta característica de uma Função Degrau Ideal, as capturas reais exibem uma borda suavizada resultante da convolução do sinal ideal com a \textit{Point Spread Function} (PSF) da lente do dispositivo. Como observado nas Figuras 18 e 19, essa transição não é puramente monotônica; ela é acompanhada por ruído de alta frequência e artefatos de \textit{ringing} (Fenômeno de Gibbs), que se manifestam como \textit{overshoots} e \textit{undershoots} nas proximidades da rampa de subida.
+	
+	Conforme os dados processados pelo algoritmo, os resultados quantitativos revelam uma forte dependência entre a geometria do objeto e a estabilidade da detecção automática. Nas categorias \textit{a}, \textit{d} e \textit{e}, os valores médios de $\Delta x$ excederam 130 pixels. Esse comportamento representa um erro de escopo algorítmico: o ruído nas extremidades do perfil, aliado à normalização global do array, forçou os limiares de 10\% e 90\% para as bordas físicas do recorte de análise, impossibilitando a medição isolada da rampa central.
+	
+	Por outro lado, a categoria \textit{c} (\textit{two\_colors}) apresentou os resultados mais consistentes com a realidade física do sistema, com um $\Delta x$ médio de 5,67 pixels. Esse valor representa a dispersão espacial efetiva causada pela óptica e pelo sensor do \textbf{smartphone}. A ocorrência de um valor nulo na captura \textit{c-3} é atribuída a uma instabilidade pontual, onde o cruzamento dos limiares ocorreu no mesmo índice de pixel devido à inclinação acentuada ou ruído impulsivo.
+	
+	Em suma, a largura de transição medida quantifica a perda de acutância do sistema. A discrepância observada entre as categorias reforça a importância de um recorte de Região de Interesse (ROI) restrito e de técnicas de suavização prévia para isolar a rampa de transição do ruído de fundo das áreas planas.	
+	
+	\pagebreak
+	
+	\subsection{Conclusão}
+	
+	O segundo desafio permitiu uma análise profunda e quantitativa das discrepâncias entre modelos digitais ideais e a realidade física da aquisição de imagens. Através da implementação da pipeline de processamento em Python, foi possível validar que a degradação de uma imagem não é um evento isolado, mas uma composição complexa de fatores ópticos, estocásticos e algoritmos internos de processamento.
+	
+	A modelagem do ruído demonstrou que, embora o sensor tenda a uma distribuição Gaussiana na maioria dos cenários, a compressão JPEG impõe uma quantização severa que distorce o histograma original, criando falhas na distribuição de intensidades. A validação via Divergência de Kullback-Leibler provou ser uma métrica superior ao MSE para este propósito, pois confirmou a fidelidade da natureza estatística do ruído simulado mesmo em capturas com grandes desvios de exposição, como observado na categoria \textit{d}.
+	
+	No que tange à resposta espacial, a estimativa de desfoque revelou que a resolução do sistema é limitada pela \textit{Point Spread Function} (PSF) da lente e pelos artefatos de \textit{ringing} decorrentes do fenômeno de Gibbs, intensificados pelo \textit{sharpening} do ISP do smartphone. A métrica $\Delta x$ quantificou essa perda de acutância, mostrando que transições ideais de um pixel expandem-se para uma média de 5,67 pixels em condições favoráveis, ou sofrem instabilidades algorítmicas em cenários de baixo contraste.
+	
+	Em suma, os experimentos confirmaram que a restauração ou análise precisa de imagens exige um conhecimento detalhado das funções de transferência do hardware. As ferramentas de Processamento Digital de Imagens (PDI) mostraram-se indispensáveis para mitigar as limitações físicas do dispositivo de aquisição artesanal, permitindo a transição de uma observação meramente qualitativa para uma caracterização matemática robusta do sistema de visão.
+	

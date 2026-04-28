@@ -1,0 +1,2 @@
+Delta X (Largura a 10%-90%): 13.00 pixels
+Delta X = 13 - 0

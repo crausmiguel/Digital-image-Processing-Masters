@@ -1,0 +1,30 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{modelo\PYGZus{}ruido\PYGZus{}aproximado}\PYG{p}{(}\PYG{n}{n}\PYG{p}{):}
+	\PYG{n}{counts}\PYG{p}{,} \PYG{n}{bins} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{histogram}\PYG{p}{(}\PYG{n}{n}\PYG{p}{,} \PYG{n}{bins}\PYG{o}{=}\PYG{l+m+mi}{256}\PYG{p}{,} \PYG{n}{density}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+	\PYG{n}{center} \PYG{o}{=} \PYG{p}{(}\PYG{n}{bins}\PYG{p}{[:}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{+} \PYG{n}{bins}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{:])} \PYG{o}{/} \PYG{l+m+mi}{2}
+
+	\PYG{n}{n\PYGZus{}mu} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+	\PYG{n}{n\PYGZus{}std} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{std}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+	\PYG{n}{n\PYGZus{}me} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{median}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+	\PYG{n}{n\PYGZus{}scale} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{abs}\PYG{p}{(}\PYG{n}{n} \PYG{o}{\PYGZhy{}} \PYG{n}{np}\PYG{o}{.}\PYG{n}{median}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)))}
+	\PYG{n}{n\PYGZus{}min}\PYG{p}{,} \PYG{n}{n\PYGZus{}max} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{n}{n}\PYG{p}{),} \PYG{n}{np}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+
+	\PYG{n}{pdf\PYGZus{}gauss} \PYG{o}{=} \PYG{p}{(}\PYG{l+m+mf}{1.0} \PYG{o}{/} \PYG{p}{(}\PYG{n}{n\PYGZus{}std} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{sqrt}\PYG{p}{(}\PYG{l+m+mi}{2} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{p}{)))} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{exp}\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{p}{((}\PYG{n}{center} \PYG{o}{\PYGZhy{}} \PYG{n}{n\PYGZus{}mu}\PYG{p}{)} \PYG{o}{/} \PYG{n}{n\PYGZus{}std}\PYG{p}{)}\PYG{o}{**}\PYG{l+m+mi}{2}\PYG{p}{)}
+	\PYG{n}{mse\PYGZus{}gauss} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{((}\PYG{n}{counts} \PYG{o}{\PYGZhy{}} \PYG{n}{pdf\PYGZus{}gauss}\PYG{p}{)}\PYG{o}{**}\PYG{l+m+mi}{2}\PYG{p}{)}
+
+	\PYG{n}{pdf\PYGZus{}laplace} \PYG{o}{=} \PYG{p}{(}\PYG{l+m+mf}{1.0} \PYG{o}{/} \PYG{p}{(}\PYG{l+m+mi}{2} \PYG{o}{*} \PYG{n}{n\PYGZus{}scale}\PYG{p}{))} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{exp}\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{abs}\PYG{p}{(}\PYG{n}{center} \PYG{o}{\PYGZhy{}} \PYG{n}{n\PYGZus{}me}\PYG{p}{)} \PYG{o}{/} \PYG{n}{n\PYGZus{}scale}\PYG{p}{)}
+	\PYG{n}{mse\PYGZus{}laplace} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{((}\PYG{n}{counts} \PYG{o}{\PYGZhy{}} \PYG{n}{pdf\PYGZus{}laplace}\PYG{p}{)}\PYG{o}{**}\PYG{l+m+mi}{2}\PYG{p}{)}
+
+	\PYG{n}{pdf\PYGZus{}uniform} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ones\PYGZus{}like}\PYG{p}{(}\PYG{n}{center}\PYG{p}{)} \PYG{o}{/} \PYG{p}{(}\PYG{n}{n\PYGZus{}max} \PYG{o}{\PYGZhy{}} \PYG{n}{n\PYGZus{}min} \PYG{o}{+} \PYG{l+m+mf}{1e\PYGZhy{}8}\PYG{p}{)}
+	\PYG{n}{mse\PYGZus{}uniform} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{mean}\PYG{p}{((}\PYG{n}{counts} \PYG{o}{\PYGZhy{}} \PYG{n}{pdf\PYGZus{}uniform}\PYG{p}{)}\PYG{o}{**}\PYG{l+m+mi}{2}\PYG{p}{)}
+
+	\PYG{n}{modelos} \PYG{o}{=} \PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}Gaussiano\PYGZdq{}}\PYG{p}{:} \PYG{n}{mse\PYGZus{}gauss}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}Laplaciano\PYGZdq{}}\PYG{p}{:} \PYG{n}{mse\PYGZus{}laplace}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}Uniforme\PYGZdq{}}\PYG{p}{:} \PYG{n}{mse\PYGZus{}uniform}\PYG{p}{\PYGZcb{}}
+	\PYG{n}{vencedor} \PYG{o}{=} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n}{modelos}\PYG{p}{,} \PYG{n}{key}\PYG{o}{=}\PYG{n}{modelos}\PYG{o}{.}\PYG{n}{get}\PYG{p}{)}
+
+	\PYG{k}{if} \PYG{n}{vencedor} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}Gaussiano\PYGZdq{}}\PYG{p}{:}
+		\PYG{k}{return} \PYG{n}{vencedor}\PYG{p}{,} \PYG{p}{(}\PYG{n}{n\PYGZus{}mu}\PYG{p}{,} \PYG{n}{n\PYGZus{}std}\PYG{p}{),} \PYG{n}{pdf\PYGZus{}gauss}
+	\PYG{k}{elif} \PYG{n}{vencedor} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}Laplaciano\PYGZdq{}}\PYG{p}{:}
+		\PYG{k}{return} \PYG{n}{vencedor}\PYG{p}{,} \PYG{p}{(}\PYG{n}{n\PYGZus{}me}\PYG{p}{,} \PYG{n}{n\PYGZus{}scale}\PYG{p}{),} \PYG{n}{pdf\PYGZus{}laplace}
+	\PYG{k}{else}\PYG{p}{:}
+		\PYG{k}{return} \PYG{n}{vencedor}\PYG{p}{,} \PYG{p}{(}\PYG{n}{n\PYGZus{}min}\PYG{p}{,} \PYG{n}{n\PYGZus{}max}\PYG{p}{),} \PYG{n}{pdf\PYGZus{}uniform}
+\end{MintedVerbatim}

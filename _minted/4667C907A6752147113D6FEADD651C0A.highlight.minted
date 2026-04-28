@@ -1,0 +1,28 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{os}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{numpy}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{np}
+			
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{recortar\PYGZus{}imagem}\PYG{p}{(}\PYG{n}{f\PYGZus{}path}\PYG{p}{,} \PYG{n}{size}\PYG{p}{):}
+	\PYG{n}{img} \PYG{o}{=} \PYG{n}{Image}\PYG{o}{.}\PYG{n}{open}\PYG{p}{(}\PYG{n}{f\PYGZus{}path}\PYG{p}{)}\PYG{o}{.}\PYG{n}{convert}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}L\PYGZdq{}}\PYG{p}{)}
+	\PYG{n}{img\PYGZus{}array} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{img}\PYG{p}{)}
+	
+	\PYG{n}{height}\PYG{p}{,} \PYG{n}{width} \PYG{o}{=} \PYG{n}{img\PYGZus{}array}\PYG{o}{.}\PYG{n}{shape}
+	
+	\PYG{k}{if} \PYG{n}{height} \PYG{o}{\PYGZlt{}=} \PYG{n}{size} \PYG{o+ow}{or} \PYG{n}{width} \PYG{o}{\PYGZlt{}=} \PYG{n}{size}\PYG{p}{:}
+		\PYG{k}{raise} \PYG{n+ne}{ValueError}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}A imagem }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{f\PYGZus{}path}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ é menor que o tamanho de recorte }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{size}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{x}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{size}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.\PYGZdq{}}\PYG{p}{)}
+	
+	\PYG{n}{start\PYGZus{}y} \PYG{o}{=} \PYG{p}{(}\PYG{n}{height} \PYG{o}{\PYGZhy{}} \PYG{n}{size}\PYG{p}{)} \PYG{o}{//} \PYG{l+m+mi}{2}
+	\PYG{n}{start\PYGZus{}x} \PYG{o}{=} \PYG{p}{(}\PYG{n}{width} \PYG{o}{\PYGZhy{}} \PYG{n}{size}\PYG{p}{)} \PYG{o}{//} \PYG{l+m+mi}{2}
+	
+	\PYG{n}{cropped\PYGZus{}array} \PYG{o}{=} \PYG{n}{img\PYGZus{}array}\PYG{p}{[}\PYG{n}{start\PYGZus{}y}\PYG{p}{:}\PYG{n}{start\PYGZus{}y} \PYG{o}{+} \PYG{n}{size}\PYG{p}{,} \PYG{n}{start\PYGZus{}x}\PYG{p}{:}\PYG{n}{start\PYGZus{}x} \PYG{o}{+} \PYG{n}{size}\PYG{p}{]}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{uint8}\PYG{p}{)}
+	\PYG{k}{return} \PYG{n}{cropped\PYGZus{}array}
+	
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{normalizar\PYGZus{}intensidade}\PYG{p}{(}\PYG{n}{img\PYGZus{}array}\PYG{p}{):}
+	\PYG{n}{img\PYGZus{}norm} \PYG{o}{=} \PYG{p}{[]}
+	\PYG{n}{vmin}\PYG{p}{,} \PYG{n}{vmax} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{n}{img\PYGZus{}array}\PYG{p}{),} \PYG{n}{np}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{n}{img\PYGZus{}array}\PYG{p}{)}
+	\PYG{k}{if} \PYG{n}{vmax} \PYG{o}{\PYGZhy{}} \PYG{n}{vmin} \PYG{o}{\PYGZlt{}} \PYG{l+m+mf}{1e\PYGZhy{}5}\PYG{p}{:}
+		\PYG{n}{img\PYGZus{}norm} \PYG{o}{=} \PYG{n}{img\PYGZus{}array} \PYG{o}{\PYGZhy{}} \PYG{n}{vmin}
+	\PYG{k}{else}\PYG{p}{:}
+		\PYG{n}{img\PYGZus{}norm} \PYG{o}{=} \PYG{p}{(}\PYG{n}{img\PYGZus{}array} \PYG{o}{\PYGZhy{}} \PYG{n}{vmin}\PYG{p}{)} \PYG{o}{/} \PYG{p}{(}\PYG{n}{vmax} \PYG{o}{\PYGZhy{}} \PYG{n}{vmin}\PYG{p}{)} \PYG{o}{*} \PYG{l+m+mi}{255}
+	\PYG{k}{return} \PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{img\PYGZus{}norm}\PYG{p}{)}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{uint8}\PYG{p}{)}
+\end{MintedVerbatim}

@@ -1,0 +1,5 @@
+Modelo: Laplaciano
+Parâmetros: (np.float32(14.0), np.float32(4.8875))
+MSE: 1305.2546
+PSNR: 16.97 dB
+Divergência KL: 0.0421
